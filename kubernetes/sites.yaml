@@ -1,4 +1,8 @@
-
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: multi-site
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,10 +19,22 @@ spec:
         app: lahore-app
     spec:
       containers:
-        - name: nginx
+        - name: lahore-container
           image: nginx:alpine
           ports:
             - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -36,10 +52,22 @@ spec:
         app: islamabad-app
     spec:
       containers:
-        - name: nginx
+        - name: islamabad-container
           image: nginx:alpine
           ports:
             - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -57,10 +85,22 @@ spec:
         app: karachi-app
     spec:
       containers:
-        - name: nginx
+        - name: karachi-container
           image: nginx:alpine
           ports:
             - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
 ---
 apiVersion: v1
 kind: Service
@@ -103,3 +143,36 @@ spec:
     - port: 80
       targetPort: 80
       nodePort: 30183
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lahore-app-pdb
+  namespace: multi-site
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: lahore-app
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: islamabad-app-pdb
+  namespace: multi-site
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: islamabad-app
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: karachi-app-pdb
+  namespace: multi-site
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: karachi-app
